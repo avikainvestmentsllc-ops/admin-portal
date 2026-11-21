@@ -1,27 +1,62 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { AppShellProvider, useShellState } from './AppShell';
 import { Icon, type IconName } from './Icons';
 
-const NAV_ITEMS: { label: string; short: string; to: string; icon: IconName }[] = [
-  { label: 'Dashboard', short: 'Home', to: '/dashboard', icon: 'dashboard' },
-  { label: 'Onboarding', short: 'Onboard', to: '/onboarding', icon: 'onboarding' },
-  { label: 'Packages', short: 'Plans', to: '/packages', icon: 'packages' },
-  { label: 'Add-ons', short: 'Add-ons', to: '/addons', icon: 'addons' },
-  { label: 'Mileage Rates', short: 'Mileage', to: '/mileage-rates', icon: 'mileage' },
-  { label: 'Contractors', short: 'Contractors', to: '/contractors', icon: 'contractors' },
-  { label: 'Real Estate Agents', short: 'Agents', to: '/agents', icon: 'agents' },
-  { label: 'Landlord Agreement', short: 'Landlord', to: '/landlord-terms', icon: 'pricing' },
-  { label: 'Terms of Service', short: 'Terms', to: '/terms-of-service', icon: 'pricing' },
-  { label: 'Agent Agreement', short: 'Agreement', to: '/agent-terms', icon: 'pricing' },
-  { label: 'Platform Fees', short: 'Fees', to: '/platform-fees', icon: 'fees' },
-  { label: 'Contractor Payments', short: 'Paid', to: '/contractor-payments', icon: 'fees' },
-  { label: 'Accounts Receivable', short: 'A/R', to: '/receivables', icon: 'fees' },
-  { label: 'Subscriptions', short: 'Subs', to: '/subscriptions', icon: 'subscriptions' },
-  { label: 'Refund Requests', short: 'Refunds', to: '/refund-requests', icon: 'refunds' },
-  { label: 'Pricing Template', short: 'Template', to: '/pricing-terms', icon: 'pricing' },
+type NavItem = { label: string; short: string; to: string; icon: IconName };
+
+/** The sidebar, grouped. A new page goes into the group it belongs to; `label: null` = no heading. */
+const NAV_GROUPS: { id: string; label: string | null; items: NavItem[] }[] = [
+  { id: 'overview', label: null, items: [
+    { label: 'Dashboard', short: 'Home', to: '/dashboard', icon: 'dashboard' },
+  ] },
+  { id: 'landlords', label: 'Landlords', items: [
+    { label: 'Onboarding', short: 'Onboard', to: '/onboarding', icon: 'onboarding' },
+    { label: 'Subscriptions', short: 'Subs', to: '/subscriptions', icon: 'subscriptions' },
+    { label: 'Refund Requests', short: 'Refunds', to: '/refund-requests', icon: 'refunds' },
+  ] },
+  { id: 'pricing', label: 'Plans & pricing', items: [
+    { label: 'Packages', short: 'Plans', to: '/packages', icon: 'packages' },
+    { label: 'Add-ons', short: 'Add-ons', to: '/addons', icon: 'addons' },
+    { label: 'Pricing Template', short: 'Template', to: '/pricing-terms', icon: 'pricing' },
+  ] },
+  { id: 'contractors', label: 'Contractors', items: [
+    { label: 'Contractors', short: 'Contractors', to: '/contractors', icon: 'contractors' },
+    { label: 'Platform Fees', short: 'Fees', to: '/platform-fees', icon: 'fees' },
+    { label: 'Contractor Payments', short: 'Paid', to: '/contractor-payments', icon: 'fees' },
+    { label: 'Accounts Receivable', short: 'A/R', to: '/receivables', icon: 'fees' },
+  ] },
+  { id: 'agents', label: 'Agents', items: [
+    { label: 'Real Estate Agents', short: 'Agents', to: '/agents', icon: 'agents' },
+  ] },
+  { id: 'legal', label: 'Legal & settings', items: [
+    { label: 'Terms of Service', short: 'Terms', to: '/terms-of-service', icon: 'pricing' },
+    { label: 'Landlord Agreement', short: 'Landlord', to: '/landlord-terms', icon: 'pricing' },
+    { label: 'Agent Agreement', short: 'Agreement', to: '/agent-terms', icon: 'pricing' },
+    { label: 'Mileage Rates', short: 'Mileage', to: '/mileage-rates', icon: 'mileage' },
+  ] },
 ];
+const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+const GROUPS_KEY = 'adminNavGroups';
+
+/** Groups the admin collapsed, remembered in this browser (a convenience: everything opens without it). */
+function readCollapsed(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem(GROUPS_KEY) ?? '{}') ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg className={open ? 'nav-chevron open' : 'nav-chevron'} width="12" height="12" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
 
 function initials(first?: string, last?: string): string {
   const a = (first ?? '').trim()[0] ?? '';
@@ -38,8 +73,9 @@ export function compact(n: number): string {
 }
 
 /**
- * The logged-in shell from the "Admin Portal Web" canvas: 236px navy sidebar (brand, nav with the
- * Onboarding badge = inactive accounts, Monthly-recurring card, admin footer with sign-out), a top
+ * The logged-in shell from the "Admin Portal Web" canvas: 236px navy sidebar (brand, a nav grouped into
+ * collapsible sections — NAV_GROUPS — with the Onboarding badge = inactive accounts, Monthly-recurring
+ * card, admin footer with sign-out), a top
  * bar with the page title / subtitle / back link / primary CTA declared by each page via
  * usePageHeader(), a bell, and the toast. Below 1024px the sidebar is a drawer and a bottom nav appears.
  */
@@ -53,6 +89,14 @@ function Shell() {
   }, [header?.title]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeDrawer = () => setDrawerOpen(false);
+  const { pathname } = useLocation();
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed);
+  const toggleGroup = (id: string) => setCollapsed((prev) => {
+    const next = { ...prev, [id]: !prev[id] };
+    try { localStorage.setItem(GROUPS_KEY, JSON.stringify(next)); } catch { /* storage unavailable: not remembered */ }
+    return next;
+  });
+  const badgeFor = (to: string) => (to === '/onboarding' ? summary?.inactiveLandlords ?? 0 : 0);
 
   const activeAccounts = summary?.activeLandlords ?? 0;
   const mrr = summary?.monthlyRecurringRevenue ?? 0;
@@ -71,19 +115,41 @@ function Shell() {
         </div>
 
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map((item) => {
-            const badge = item.to === '/onboarding' ? summary?.inactiveLandlords ?? 0 : 0;
+          {NAV_GROUPS.map((group) => {
+            // The group holding the page on screen always stays open.
+            const holdsActive = group.items.some((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
+            const open = !group.label || holdsActive || !collapsed[group.id];
+            const groupBadge = group.items.reduce((n, i) => n + badgeFor(i.to), 0);
             return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={closeDrawer}
-                className={({ isActive }) => (isActive ? 'side-link active' : 'side-link')}
-              >
-                <Icon name={item.icon} />
-                <span className="label">{item.label}</span>
-                {badge > 0 && <span className="nav-badge">{badge}</span>}
-              </NavLink>
+              <div key={group.id} className="nav-group" data-testid={`nav-group-${group.id}`}>
+                {group.label && (
+                  <button type="button" className="nav-group-head" aria-expanded={open}
+                    onClick={() => toggleGroup(group.id)}>
+                    <span className="label">{group.label}</span>
+                    {!open && groupBadge > 0 && <span className="nav-badge">{groupBadge}</span>}
+                    <Chevron open={open} />
+                  </button>
+                )}
+                {open && (
+                  <div className="nav-group-items">
+                    {group.items.map((item) => {
+                      const badge = badgeFor(item.to);
+                      return (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          onClick={closeDrawer}
+                          className={({ isActive }) => (isActive ? 'side-link active' : 'side-link')}
+                        >
+                          <Icon name={item.icon} />
+                          <span className="label">{item.label}</span>
+                          {badge > 0 && <span className="nav-badge">{badge}</span>}
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>
