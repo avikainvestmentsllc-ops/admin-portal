@@ -610,6 +610,8 @@ export interface AccountFeatures {
   esignEnabled: boolean;
   rentCollectionEnabled: boolean;
   contractorEnabled: boolean;
+  /** AI application review: reads paystubs and the background report, scores applicants Red / Amber / Green. */
+  aiReviewEnabled: boolean;
   /** Plan features on the account's current package (what it joined with). */
   planFeatures: string[];
 }
@@ -618,7 +620,7 @@ export function getAccountFeatures(accountId: string): Promise<AccountFeatures> 
   return authJson<AccountFeatures>(`${ONBOARDING}/${accountId}/features`);
 }
 
-export function updateAccountFeatures(accountId: string, body: Partial<Pick<AccountFeatures, 'esignEnabled' | 'rentCollectionEnabled'>>): Promise<AccountFeatures> {
+export function updateAccountFeatures(accountId: string, body: Partial<Pick<AccountFeatures, 'esignEnabled' | 'rentCollectionEnabled' | 'aiReviewEnabled'>>): Promise<AccountFeatures> {
   return authJson<AccountFeatures>(`${ONBOARDING}/${accountId}/features`, { method: 'PUT', body: JSON.stringify(body) });
 }
 

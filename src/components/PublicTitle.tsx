@@ -12,7 +12,7 @@ const TITLES: Record<string, string> = {
 export default function PublicTitle() {
   const { pathname } = useLocation();
   useEffect(() => {
-    if (TITLES[pathname]) document.title = `${TITLES[pathname]} · Admin Portal · My House Lease`;
+    if (TITLES[pathname]) document.title = `Admin Portal - MyHouseLease · ${TITLES[pathname]}`;
   }, [pathname]);
   return null;
 }

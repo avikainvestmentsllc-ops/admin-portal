@@ -83,9 +83,9 @@ function Shell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { header, toast, showToast, summary } = useShellState();
-  // The browser tab shows the page too ("Real Estate Agents · Admin Portal").
+  // The browser tab starts with the portal ("Admin Portal - MyHouseLease · Real Estate Agents").
   useEffect(() => {
-    document.title = header?.title ? `${header.title} · Admin Portal · My House Lease` : 'Admin Portal · My House Lease';
+    document.title = header?.title ? `Admin Portal - MyHouseLease · ${header.title}` : 'Admin Portal - MyHouseLease';
   }, [header?.title]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeDrawer = () => setDrawerOpen(false);

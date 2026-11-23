@@ -3,7 +3,7 @@ import { getAccountFeatures, updateAccountFeatures, type AccountFeatures } from 
 import { toUserMessage } from '../api/errorMessages';
 import { useToast } from './AppShell';
 
-type Key = 'esignEnabled' | 'rentCollectionEnabled';
+type Key = 'esignEnabled' | 'rentCollectionEnabled' | 'aiReviewEnabled';
 
 const ITEMS: { key: Key; label: string; hint: string }[] = [
   {
@@ -15,6 +15,11 @@ const ITEMS: { key: Key; label: string; hint: string }[] = [
     key: 'rentCollectionEnabled',
     label: 'Stripe rent collection',
     hint: 'Tenants pay rent and fees online through Stripe. Also needs a Premium or Enterprise package. Off hides payment setup and online payments.',
+  },
+  {
+    key: 'aiReviewEnabled',
+    label: 'AI application review',
+    hint: 'Reads an applicant\'s paystubs and background report with an AI provider and scores them Red, Amber or Green against the property\'s criteria. SSNs, birth dates and account numbers are masked before anything is sent. The landlord still checks ID and SSN and decides.',
   },
 ];
 
