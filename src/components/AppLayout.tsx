@@ -36,6 +36,9 @@ const NAV_GROUPS: { id: string; label: string | null; items: NavItem[] }[] = [
     { label: 'Agent Agreement', short: 'Agreement', to: '/agent-terms', icon: 'pricing' },
     { label: 'Mileage Rates', short: 'Mileage', to: '/mileage-rates', icon: 'mileage' },
   ] },
+  { id: 'tools', label: 'Tools', items: [
+    { label: 'Masking test', short: 'Masking', to: '/tools/masking', icon: 'shield' },
+  ] },
 ];
 const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 const GROUPS_KEY = 'adminNavGroups';

@@ -986,3 +986,29 @@ button { cursor: pointer; }
 .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
 .toolbar select { min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: inherit; }
 @media (max-width: 640px) { .kv { grid-template-columns: 1fr; gap: 2px; } .kv dd { margin-bottom: 8px; } }
+
+/* Tools › Masking test */
+.mask-test { display: flex; flex-direction: column; gap: 16px; }
+.mask-test .card { padding: 20px 22px; }
+.mask-form { display: grid; gap: 14px; }
+.mask-form label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font: 600 10px/1.2 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); }
+.mask-form input, .mask-form textarea { box-sizing: border-box; width: 100%; min-height: 46px; border: none; border-radius: var(--radius); padding: 0 13px; font: 500 14px var(--font); letter-spacing: 0; text-transform: none; background: var(--tint); color: var(--ink); }
+.mask-form input[type='file'] { padding: 11px 13px; font-size: 13px; }
+.mask-form textarea { padding: 12px 13px; min-height: 180px; resize: vertical; line-height: 1.5; font: 400 12.5px/1.5 var(--mono); }
+.mask-form input:focus, .mask-form textarea:focus { outline: none; box-shadow: 0 0 0 2px var(--blue); }
+.mask-form .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mask-tabs { display: inline-flex; gap: 4px; background: var(--row); padding: 4px; border-radius: 11px; flex: none; }
+.mask-tabs button { border: none; background: transparent; padding: 7px 14px; border-radius: 8px; font: 600 12.5px var(--font); color: var(--slate); }
+.mask-tabs button.on { background: #fff; color: var(--ink); box-shadow: var(--shadow-card); }
+.mask-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.mask-tiles .tile { cursor: default; }
+.mask-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mask-pane { background: var(--row); border-radius: var(--radius); padding: 12px 14px; font: 400 12px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; max-height: 440px; overflow: auto; color: var(--body); }
+.mask-pane mark { background: var(--green-bg); color: var(--green); border-radius: 4px; padding: 0 2px; }
+.mask-pane mark.found { background: var(--red-bg); color: var(--red); }
+.mask-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.mask-pages img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+@media (max-width: 760px) {
+  .mask-compare, .mask-form .row-2 { grid-template-columns: 1fr; }
+  .mask-test .card-head { flex-direction: column; }
+}

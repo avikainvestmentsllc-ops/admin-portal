@@ -18,6 +18,7 @@ import AgentsPage from './pages/AgentsPage';
 import AgentTermsPage from './pages/AgentTermsPage';
 import LandlordTermsPage from './pages/LandlordTermsPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
+import MaskingTestPage from './pages/MaskingTestPage';
 import PlatformFeesPage from './pages/PlatformFeesPage';
 import ContractorPaymentsPage from './pages/ContractorPaymentsPage';
 import ReceivablesPage from './pages/ReceivablesPage';
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/subscriptions" element={<SubscriptionsPage />} />
             <Route path="/platform-fees/:contractorId" element={<ContractorFeesPage />} />
             <Route path="/pricing-terms" element={<PricingTermsPage />} />
+            <Route path="/tools/masking" element={<MaskingTestPage />} />
           </Route>
           {/* /dashboard is the default landing page after login */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

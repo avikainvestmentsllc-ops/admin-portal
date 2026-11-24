@@ -876,3 +876,50 @@ export async function loadTermsOfServiceFile(tosId: string): Promise<string> {
   if (!res.ok) throw new ApiRequestError(res.status, await parseError(res));
   return URL.createObjectURL(await res.blob());
 }
+
+// ---------- Tools › Masking test ----------
+
+const TOOLS = `${API_BASE}/managehouselease/tools`;
+
+/** One replacement the masking made. */
+export interface MaskChange {
+  rule: string;
+  category: 'SSN' | 'DATE_OF_BIRTH' | 'ACCOUNT_NUMBER';
+  found: string;
+  replacedWith: string;
+}
+
+/** A document page and how an AI review would send it. */
+export interface MaskPagePlan {
+  page: number;
+  sentAs: 'TEXT' | 'IMAGE' | 'NOT_SENT';
+  textChars: number;
+}
+
+/** What the AI application review would send for this text or document (nothing is sent or saved). */
+export interface MaskPreview {
+  mode: 'TEXT' | 'DOCUMENT';
+  fileName: string | null;
+  fileKind: string;
+  skipped: string | null;
+  original: string;
+  masked: string;
+  truncated: boolean;
+  totalPages: number;
+  pages: MaskPagePlan[];
+  images: { page: number; mimeType: string; base64: string }[];
+  counts: { ssn: number; dateOfBirth: number; accountNumber: number };
+  changes: MaskChange[];
+}
+
+/** Runs pasted text or a document through the review's own extraction and masking (rental-service). */
+export async function previewMasking(input: { text?: string; file?: File | null; knownSsn?: string; knownDob?: string }): Promise<MaskPreview> {
+  const body = new FormData();
+  if (input.file) body.append('file', input.file);
+  else if (input.text) body.append('text', input.text);
+  if (input.knownSsn?.trim()) body.append('knownSsn', input.knownSsn.trim());
+  if (input.knownDob?.trim()) body.append('knownDob', input.knownDob.trim());
+  const res = await authFetch(`${TOOLS}/masking-preview`, { method: 'POST', body });
+  if (!res.ok) throw new ApiRequestError(res.status, await parseError(res));
+  return (await res.json()) as MaskPreview;
+}
