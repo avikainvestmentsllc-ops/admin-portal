@@ -15,6 +15,12 @@ export default defineConfig(() => {
       // which would change the origin all relative API calls resolve against.
       strictPort: true,
       proxy: {
+        // The housing-code library is ai-service (8096), not admin-portal-service — listed first so it wins.
+        '/managehouselease/legal': {
+          target: process.env.AI_SERVICE_DEV_TARGET ?? 'http://localhost:8096',
+          changeOrigin: true,
+          secure: false,
+        },
         // Must match the API prefix the app actually calls (/managehouselease/*).
         '/managehouselease': {
           target: apiBase,

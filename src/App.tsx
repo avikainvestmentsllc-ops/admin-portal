@@ -26,6 +26,8 @@ import RefundRequestsPage from './pages/RefundRequestsPage';
 import SubscriptionsPage from './pages/SubscriptionsPage';
 import ContractorFeesPage from './pages/ContractorFeesPage';
 import PricingTermsPage from './pages/PricingTermsPage';
+import HousingCodesPage from './pages/HousingCodesPage';
+import HousingCodeDocumentPage from './pages/HousingCodeDocumentPage';
 
 export default function App() {
   return (
@@ -62,6 +64,8 @@ export default function App() {
             <Route path="/subscriptions" element={<SubscriptionsPage />} />
             <Route path="/platform-fees/:contractorId" element={<ContractorFeesPage />} />
             <Route path="/pricing-terms" element={<PricingTermsPage />} />
+            <Route path="/housing-codes" element={<HousingCodesPage />} />
+            <Route path="/housing-codes/:documentId" element={<HousingCodeDocumentPage />} />
             <Route path="/tools/masking" element={<MaskingTestPage />} />
           </Route>
           {/* /dashboard is the default landing page after login */}

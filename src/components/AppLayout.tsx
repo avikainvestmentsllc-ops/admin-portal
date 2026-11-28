@@ -34,6 +34,7 @@ const NAV_GROUPS: { id: string; label: string | null; items: NavItem[] }[] = [
     { label: 'Terms of Service', short: 'Terms', to: '/terms-of-service', icon: 'pricing' },
     { label: 'Landlord Agreement', short: 'Landlord', to: '/landlord-terms', icon: 'pricing' },
     { label: 'Agent Agreement', short: 'Agreement', to: '/agent-terms', icon: 'pricing' },
+    { label: 'Housing Codes', short: 'Codes', to: '/housing-codes', icon: 'scale' },
     { label: 'Mileage Rates', short: 'Mileage', to: '/mileage-rates', icon: 'mileage' },
   ] },
   { id: 'tools', label: 'Tools', items: [

@@ -17,6 +17,7 @@ export const ICON_PATHS = {
   menu: 'M4 7h16 M4 12h16 M4 17h16',
   close: 'M6 6l12 12 M18 6L6 18',
   shield: 'M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z M9 12l2 2 4-4',
+  scale: 'M12 3.5v17 M7 20.5h10 M5 7h14 M12 5.5V7 M5 7l-3 6.5a3 3 0 0 0 6 0z M19 7l-3 6.5a3 3 0 0 0 6 0z',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

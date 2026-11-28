@@ -923,3 +923,170 @@ export async function previewMasking(input: { text?: string; file?: File | null;
   if (!res.ok) throw new ApiRequestError(res.status, await parseError(res));
   return (await res.json()) as MaskPreview;
 }
+
+// ---------- Housing codes (ai-service: the housing-code library behind lease compliance checks) ----------
+// Served by ai-service under /managehouselease/legal/v1 on the same API host (nginx; Vite proxies it in dev),
+// so the admin cookie reaches it. Its errors are {detail}, not {errorCode, errorDescription}.
+
+const LEGAL = `${API_BASE}/managehouselease/legal/v1`;
+
+export type JurisdictionLevel = 'FEDERAL' | 'STATE' | 'CITY';
+export type LegalDocStatus = 'UPLOADED' | 'EXTRACTING' | 'REVIEW' | 'PUBLISHED' | 'FAILED' | 'RETIRED';
+export type LegalRuleStatus = 'DRAFT' | 'APPROVED' | 'REJECTED';
+
+export interface Jurisdiction {
+  id: string;
+  level: JurisdictionLevel;
+  state: string | null;
+  city: string | null;
+  name: string;
+  aliases: string[];
+  rulesetVersion: number;
+  documents: number | null;
+  published: number | null;
+  approvedRules: number | null;
+  draftRules: number | null;
+}
+
+export interface LegalDocument {
+  id: string;
+  jurisdiction_id: string;
+  title: string;
+  citation: string | null;
+  source_url: string | null;
+  effective_date: string | null;
+  file_name: string;
+  status: LegalDocStatus;
+  status_note: string | null;
+  sections: number;
+  relevant_sections: number;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+  model: string | null;
+  trace_id: string | null;
+  uploaded_by: string | null;
+  created_at: number;
+  published_at: number | null;
+  published_by: string | null;
+}
+
+export interface LegalRule {
+  id: string;
+  document_id: string;
+  topic: string;
+  kind: 'LIMIT' | 'REQUIREMENT' | 'PROHIBITION' | 'DISCLOSURE';
+  statement: string;
+  parameters: Record<string, number>;
+  section_ref: string | null;
+  quote: string;
+  note: string | null;
+  status: LegalRuleStatus;
+  reviewed_by: string | null;
+  reviewed_at: number | null;
+}
+
+export interface AgentRun {
+  id: string;
+  agent: string;
+  version: string | null;
+  status: string;
+  model: string | null;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+  ms: number;
+  output: unknown;
+  error: string | null;
+  langsmith_run_id: string | null;
+  langsmith_trace_id: string | null;
+  created_at: number;
+}
+
+export interface LegalTopic { key: string; label: string; params: string[] }
+
+export interface LegalDocumentDetail {
+  document: LegalDocument;
+  jurisdiction: Jurisdiction & { ruleset_version?: number };
+  rules: LegalRule[];
+  agentRuns: AgentRun[];
+}
+
+async function legalJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await authFetch(`${LEGAL}${path}`, {
+    ...init,
+    headers: init.body instanceof FormData ? (init.headers ?? {}) : { 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+  });
+  if (!res.ok) {
+    let detail = '';
+    try { detail = String((await res.json())?.detail ?? ''); } catch { /* not JSON */ }
+    throw new ApiRequestError(res.status, {
+      errorCode: `LEGAL_${res.status}`,
+      errorDescription: detail || (res.status === 503 ? 'The housing-code library is not available right now.' : `HTTP ${res.status}`),
+    });
+  }
+  return (await res.json()) as T;
+}
+
+export function listJurisdictions(): Promise<{ jurisdictions: Jurisdiction[] }> {
+  return legalJson('/jurisdictions');
+}
+
+export function setJurisdictionAliases(id: string, aliases: string[]): Promise<Jurisdiction> {
+  return legalJson(`/jurisdictions/${id}/aliases`, { method: 'PUT', body: JSON.stringify({ aliases }) });
+}
+
+export function listLegalDocuments(jurisdictionId?: string): Promise<{ documents: LegalDocument[] }> {
+  return legalJson(`/documents${jurisdictionId ? `?jurisdictionId=${encodeURIComponent(jurisdictionId)}` : ''}`);
+}
+
+export interface LegalUpload {
+  file: File;
+  level: JurisdictionLevel;
+  state?: string;
+  city?: string;
+  title: string;
+  citation?: string;
+  sourceUrl?: string;
+  effectiveDate?: string;
+}
+
+export function uploadLegalDocument(u: LegalUpload): Promise<LegalDocument> {
+  const body = new FormData();
+  body.append('file', u.file);
+  body.append('level', u.level);
+  body.append('title', u.title.trim());
+  if (u.state) body.append('state', u.state);
+  if (u.city?.trim()) body.append('city', u.city.trim());
+  if (u.citation?.trim()) body.append('citation', u.citation.trim());
+  if (u.sourceUrl?.trim()) body.append('sourceUrl', u.sourceUrl.trim());
+  if (u.effectiveDate) body.append('effectiveDate', u.effectiveDate);
+  return legalJson('/documents', { method: 'POST', body });
+}
+
+export function getLegalDocument(id: string): Promise<LegalDocumentDetail> {
+  return legalJson(`/documents/${id}`);
+}
+
+export async function loadLegalDocumentFile(id: string): Promise<string> {
+  const res = await authFetch(`${LEGAL}/documents/${id}/file`);
+  if (!res.ok) throw new ApiRequestError(res.status, await parseError(res));
+  return URL.createObjectURL(await res.blob());
+}
+
+export function legalDocumentAction(id: string, action: 'reread' | 'publish' | 'retire'): Promise<LegalDocument> {
+  return legalJson(`/documents/${id}/${action}`, { method: 'POST' });
+}
+
+export function editLegalRule(id: string, changes: Partial<{ statement: string; parameters: Record<string, number>;
+  topic: string; kind: string; sectionRef: string }>): Promise<LegalRule> {
+  return legalJson(`/rules/${id}`, { method: 'PATCH', body: JSON.stringify(changes) });
+}
+
+export function reviewLegalRules(ruleIds: string[], status: LegalRuleStatus): Promise<{ updated: number }> {
+  return legalJson('/rules/review', { method: 'POST', body: JSON.stringify({ ruleIds, status }) });
+}
+
+export function listLegalTopics(): Promise<{ topics: LegalTopic[]; kinds: string[] }> {
+  return legalJson('/topics');
+}
