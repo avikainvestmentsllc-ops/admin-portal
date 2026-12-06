@@ -612,6 +612,10 @@ export interface AccountFeatures {
   contractorEnabled: boolean;
   /** AI application review: reads paystubs and the background report, scores applicants Red / Amber / Green. */
   aiReviewEnabled: boolean;
+  /** AI maintenance: lets the landlord turn on the autopilot that approves and assigns maintenance requests. */
+  aiMaintenanceEnabled: boolean;
+  /** Whether the landlord has switched AI maintenance on in their own Settings (read-only here). */
+  aiMaintenanceOptIn: boolean;
   /** Plan features on the account's current package (what it joined with). */
   planFeatures: string[];
 }
@@ -620,7 +624,7 @@ export function getAccountFeatures(accountId: string): Promise<AccountFeatures> 
   return authJson<AccountFeatures>(`${ONBOARDING}/${accountId}/features`);
 }
 
-export function updateAccountFeatures(accountId: string, body: Partial<Pick<AccountFeatures, 'esignEnabled' | 'rentCollectionEnabled' | 'aiReviewEnabled'>>): Promise<AccountFeatures> {
+export function updateAccountFeatures(accountId: string, body: Partial<Pick<AccountFeatures, 'esignEnabled' | 'rentCollectionEnabled' | 'aiReviewEnabled' | 'aiMaintenanceEnabled'>>): Promise<AccountFeatures> {
   return authJson<AccountFeatures>(`${ONBOARDING}/${accountId}/features`, { method: 'PUT', body: JSON.stringify(body) });
 }
 

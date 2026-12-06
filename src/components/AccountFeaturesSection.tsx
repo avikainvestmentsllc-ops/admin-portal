@@ -3,7 +3,7 @@ import { getAccountFeatures, updateAccountFeatures, type AccountFeatures } from 
 import { toUserMessage } from '../api/errorMessages';
 import { useToast } from './AppShell';
 
-type Key = 'esignEnabled' | 'rentCollectionEnabled' | 'aiReviewEnabled';
+type Key = 'esignEnabled' | 'rentCollectionEnabled' | 'aiReviewEnabled' | 'aiMaintenanceEnabled';
 
 const ITEMS: { key: Key; label: string; hint: string }[] = [
   {
@@ -20,6 +20,11 @@ const ITEMS: { key: Key; label: string; hint: string }[] = [
     key: 'aiReviewEnabled',
     label: 'AI application review',
     hint: 'Reads an applicant\'s paystubs and background report with an AI provider and scores them Red, Amber or Green against the property\'s criteria. SSNs, birth dates and account numbers are masked before anything is sent. The landlord still checks ID and SSN and decides.',
+  },
+  {
+    key: 'aiMaintenanceEnabled',
+    label: 'AI maintenance',
+    hint: 'Offers the landlord an autopilot in their Settings: tenant requests are checked by AI, approved and sent to the three best-rated contractors in the area; estimates up to the landlord\'s limit and finished work are approved. Invoices and payment stay with the landlord. The landlord must also switch it on.',
   },
 ];
 
@@ -68,6 +73,12 @@ export default function AccountFeaturesSection({ accountId }: { accountId: strin
           <span>
             {item.label}{busy === item.key ? ' — saving…' : ''}
             <span className="field-hint" style={{ display: 'block', textTransform: 'none', letterSpacing: 0 }}>{item.hint}</span>
+            {item.key === 'aiMaintenanceEnabled' && features.aiMaintenanceEnabled && (
+              <span className="field-hint" style={{ display: 'block', textTransform: 'none', letterSpacing: 0 }} data-testid="feature-aiMaintenance-optin">
+                {features.aiMaintenanceOptIn ? 'The landlord has switched it on.' : 'The landlord has not switched it on yet.'}
+                {!features.contractorEnabled && ' Contractor invitations are off for this account, so it cannot run.'}
+              </span>
+            )}
           </span>
         </label>
       ))}
