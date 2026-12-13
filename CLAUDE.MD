@@ -15,3 +15,8 @@ Internal admin SPA (React 18 + TypeScript + Vite, port 5200, backend admin-porta
 
 - Every list page keeps its XS `.ob-card` fallback; new columns follow the canvas column set (e.g. Onboarding shows Customer ID · Business name/EIN · Contact/email · Phone · Package · Status · Actions).
 - Validation rules and business-error codes: `../.claude/rules/validation.md`, `../.claude/rules/business-error-code.md`.
+
+## Builds
+
+- `npm run build` — production build with `.env.production`; unchanged.
+- `npm run build:artifact` — environment-free build for the build-once pipeline: every `import.meta.env.VITE_*` becomes `window.__APP_CONFIG__.VITE_*`, read from `/config.js` that the web image (`docker/`) writes at start from its env vars. See `vite-runtime-config.js`; a must-have new `VITE_*` var goes in `REQUIRED_CONFIG` in `docker/Dockerfile`.

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react';
+import runtimeConfig from './vite-runtime-config.js'
 
 // Dev server proxies API calls to the Spring Boot backend so the browser talks
 // to a single origin during development.
@@ -8,7 +9,7 @@ export default defineConfig(() => {
   const apiBase = 'http://localhost:8090'
 
   return {
-    plugins: [react()],
+    plugins: [react(), runtimeConfig()],
     server: {
       port: 5200,
       // Fail loudly if 5200 is taken instead of silently moving to another port,
